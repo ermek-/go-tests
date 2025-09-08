@@ -32,25 +32,25 @@ func TestCreate(t *testing.T) {
 		Dimensions:     name,
 		PassedCount:    0,
 	}
-	resp, po := Create(t, c, Endpoints, req)
+	resp, po := helpers.Create[CreateRequest, CreateResponse](t, c, Endpoints, req)
 	require.Equal(t, http.StatusCreated, resp.StatusCode, "expected 201 Created")
 	require.Equal(t, name, po.Name, "expected production order name to match")
 	require.NotZero(t, po.Name, "server must return non-zero id")
 	require.Equal(t, "create", po.Status, "expected production order status to match")
 
-	getResp, got := GetById(t, c, Endpoint, po.Id)
+	getResp, got := helpers.GetByID[CreateResponse](t, c, Endpoint, po.Id)
 	require.Equal(t, http.StatusOK, getResp.StatusCode, "expected 200 OK on GET by id")
 	assert.Equal(t, po.Name, got.Name, "GET should return the same ID")
 	assert.Equal(t, name, got.Name, "GET should return the same Name")
 	assert.Equal(t, "Создан", got.Status, "status should match after create")
 
-	t.Cleanup(func() { Delete(t, c, Endpoint, po.Id) })
+	t.Cleanup(func() { helpers.Delete(t, c, Endpoint, po.Id) })
 }
 
 func TestGetList(t *testing.T) {
 	c := helpers.TestClient(t)
 
-	resp, body, list := GetList(t, c, Endpoint)
+	resp, body, list := helpers.GetList[CreateResponse](t, c, Endpoint)
 	require.Equal(t, http.StatusOK, resp.StatusCode, "expected 200 OK")
 	require.NotEmpty(t, list, "list must not be empty")
 	helpers.AssertAllObjectsHaveKeysJSON(t, body,
